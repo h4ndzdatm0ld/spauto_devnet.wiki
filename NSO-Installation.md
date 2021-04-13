@@ -81,9 +81,115 @@ htinoco@nso-dev-example:~$ cd ncs-run/
 htinoco@nso-dev-example:~/ncs-run$ ncs
 htinoco@nso-dev-example:~/ncs-run$ 
 ```
+# Installing Additional NEDS
 
-# Access Local Install of NSO
+Although NSO instance comes pre-packaged with several NEDs available, there are a couple different free eval versions available for download through the DevNet website as well.
 
+[NSO Files / Neds](https://developer.cisco.com/docs/nso/#!getting-and-installing-nso/download-your-nso-free-trial-installer-and-cisco-neds)
+
+NEDS are Network Element Drivers, which NSO uses to communicate with different vendor devices.
+
+Lets go through installing our additional NEDS we've downloaded for Cisco IOSXR & XE.
+
+--- 
+```
+htinoco@nso-dev-example:~/NSO-Files/neds$ tree
+.
+├── ncs-5.5-cisco-ios-6.69.1.signed.bin
+└── ncs-5.5-cisco-iosxr-7.33.1.signed.bin
+
+0 directories, 2 files
+```
+
+Notice these files are also signed .bin
+
+## Unpack the files (Skip verification)
+Just like our NSO installer file, we have to unpack the contents of the files. 
+
+```
+htinoco@nso-dev-example:~/NSO-Files/neds$ sh ncs-5.5-cisco-iosxr-7.33.1.signed.bin --skip-verification
+Unpacking...
+htinoco@nso-dev-example:~/NSO-Files/neds$ sh ncs-5.5-cisco-ios-6.69.1.signed.bin --skip-verification
+Unpacking...
+htinoco@nso-dev-example:~/NSO-Files/neds$ tree
+.
+├── cisco_x509_verify_release.py
+├── cisco_x509_verify_release.py3
+├── ncs-5.5-cisco-ios-6.69.1.signed.bin
+├── ncs-5.5-cisco-ios-6.69.1.tar.gz
+├── ncs-5.5-cisco-ios-6.69.1.tar.gz.signature
+├── ncs-5.5-cisco-iosxr-7.33.1.signed.bin
+├── ncs-5.5-cisco-iosxr-7.33.1.tar.gz
+├── ncs-5.5-cisco-iosxr-7.33.1.tar.gz.signature
+├── README.signature
+└── tailf.cer
+
+0 directories, 10 files
+htinoco@nso-dev-example:~/NSO-Files/neds$ 
+```
+
+Now that we have the tarball files of each NED, lets extract the contents in to the correct folder within our new NSO installation directory.
+
+Lets just back to the directory of our NSO install:
+```
+cd ~/ncs-5.5
+```
+Move into the NEDS folder:
+```
+cd packages/neds
+```
+Extract the tarballs in this directory from the remote directory:
+```
+tar -zxvf ~/NSO-Files/neds/ncs-5.5-cisco-iosxr-7.33.1.tar.gz 
+tar -zxvf ~/NSO-Files/neds/ncs-5.5-cisco-ios-6.69.1.tar.gz 
+```
+
+We should now have a total of 12 directories, with the two new additional NEDs.
+```
+htinoco@nso-dev-example:~/ncs-5.5/packages/neds$ tree -L 1
+.
+├── a10-acos-cli-3.0
+├── alu-sr-cli-3.4
+├── cisco-asa-cli-6.6
+├── cisco-ios-cli-3.0
+├── cisco-ios-cli-3.8
+├── cisco-ios-cli-6.69
+├── cisco-iosxr-cli-3.0
+├── cisco-iosxr-cli-3.5
+├── cisco-iosxr-cli-7.33
+├── cisco-nx-cli-3.0
+├── dell-ftos-cli-3.0
+└── juniper-junos-nc-3.0
+
+12 directories, 0 files
+```
+
+We have successfully installed our NEDs.
+
+# Creating Local Instance of NSO
+
+Our local installation allows us to have several NSO instances. We will create an example
+instance.
+
+Use the 'ncs-setup' command to create a new NSO instance.
+--package is used to specify the NEDS
+--dest flag is used to specifcy a directory for the new nso-instance.
+```
+ncs-setup --package ~/ncs-5.5/packages/neds/cisco-ios-cli-6.69/ \
+--package ~/ncs-5.5/packages/neds/cisco-iosxr-cli-7.33/ \
+--dest example-nso-instance
+```
+## Starting NSO Instance
+
+It's important to navigate to the folder of the new NSO instance.
+From our example above, we created a new directory called 'example-nso-instance'
+
+cd into this directory and run the following command:
+```
+ncs
+```
+That's it!
+## Access the NSO Instance
 If you don't remember the IP of the server, simply do the following:
 
 ```
@@ -108,3 +214,4 @@ http://192.168.0.54:8080/login.html
 ## Credentials
 
 Default credentials are admin/admin.
+
