@@ -24,6 +24,7 @@ Key Points
 - NFV theoretically simplifies network operation, but not always in practice
 - SDN and NFV are related but independent of each other
 
+Highlights 
 
 - NFV specifications describe and specify virtualization requirements, NFV architecture framework, functional components and their interfaces, as well as the protocols and the APIs for these interfaces. Another set of NFV specifications define the structure and format of deployment templates and how to package all artifacts which are used by the NFV management and orchestration framework.
 
